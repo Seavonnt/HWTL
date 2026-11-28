@@ -43,6 +43,18 @@ tools/             调试工具
 wt-changes.patch   相对上游 HMCL 的改动
 ```
 
+## 下载
+
+| 平台 | 文件 |
+|---|---|
+| macOS | [HWTL-3.17-macos.dmg](https://github.com/Seavonnt/HWTL/releases/latest) |
+| Windows | [HWTL-3.17-windows.zip](https://github.com/Seavonnt/HWTL/releases/latest) |
+
+Windows 解压后运行 `HWTL.bat`；macOS 打开 dmg 拖入 Applications。
+
 ## 许可
 
-原项目 HMCL 采用 GPL-3.0-or-later WITH AdditionRef-HMCL，本构建保留全部版权与许可声明。
+本项目基于 [HMCL](https://github.com/HMCL-dev/HMCL)（GPL-3.0-or-later WITH AdditionRef-HMCL）二次开发，
+遵循 GPL-3.0 发布，完整条款见 [LICENSE](LICENSE)。界面与框架版权归 HMCL 开发者所有。
+
+War Thunder 是 Gaijin Entertainment 的商标，本项目与 Gaijin 无关联。
