@@ -1,0 +1,184 @@
+diff --git a/HMCL/src/main/java/org/jackhuang/hmcl/Metadata.java b/HMCL/src/main/java/org/jackhuang/hmcl/Metadata.java
+index 08f503c..f7a0b54 100644
+--- a/HMCL/src/main/java/org/jackhuang/hmcl/Metadata.java
++++ b/HMCL/src/main/java/org/jackhuang/hmcl/Metadata.java
+@@ -19,12 +19,17 @@ public final class Metadata {
+     private Metadata() {
+     }
+ 
+-    public static final String NAME = "HMCL";
+-    public static final String FULL_NAME = "Hello Minecraft! Launcher";
++    /// Short machine-readable application name, used for directories and user agents.
++    ///
++    /// Deliberately different from upstream HMCL, as required by the additional terms in
++    /// `LICENSE` (GPLv3 §7(c): a modified version must be distinguishable from the original).
++    public static final String NAME = "ThunderLauncher";
++    /// Human-readable application name shown in window titles and the about page.
++    public static final String FULL_NAME = "ThunderLauncher";
+     public static final String VERSION = System.getProperty("hmcl.version.override", JarUtils.getAttribute("hmcl.version", "@develop@"));
+ 
+     /// Explicit Application User Model ID used for Windows taskbar grouping and pinning.
+-    public static final String WINDOWS_APP_USER_MODEL_ID = "org.jackhuang.hmcl";
++    public static final String WINDOWS_APP_USER_MODEL_ID = "org.thunderlauncher";
+ 
+     public static final String TITLE = NAME + " " + VERSION;
+ 
+@@ -35,47 +40,70 @@ public final class Metadata {
+     public static final int MINIMUM_SUPPORTED_JAVA_VERSION = 17;
+     public static final int RECOMMENDED_JAVA_VERSION = 21;
+ 
+-    public static final String PUBLISH_URL = "https://hmcl.huangyuhui.net";
+-    public static final String REPOSITORY_URL = "https://github.com/HMCL-dev/HMCL";
+-    public static final String HMCL_UPDATE_URL = System.getProperty("hmcl.update_source.override", PUBLISH_URL + "/api/update_link");
+-    public static final String MANUAL_UPDATE_URL = "https://github.com/HMCL-dev/HMCL/releases";
+-
+-    public static final String DOCS_URL = "https://docs.hmcl.net";
+-    public static final String CONTACT_URL = DOCS_URL + "/help.html";
+-    public static final String CHANGELOG_URL = DOCS_URL + "/changelog/";
+-    public static final String EULA_URL = DOCS_URL + "/eula/hmcl.html";
+-    public static final String GROUPS_URL = "https://www.bilibili.com/opus/905435541874409529";
++    /// Project page of this fork. Kept separate from upstream HMCL so the launcher never
++    /// offers or advertises upstream releases.
++    public static final String PUBLISH_URL = "";
++    public static final String REPOSITORY_URL = "";
++    /// Self-update endpoint. Empty disables the update check entirely; point it at this fork's
++    /// own feed once releases exist.
++    public static final String HMCL_UPDATE_URL = System.getProperty("hmcl.update_source.override", "");
++    public static final String MANUAL_UPDATE_URL = "";
++
++    public static final String DOCS_URL = "";
++    public static final String CONTACT_URL = "";
++    public static final String CHANGELOG_URL = "";
++    public static final String EULA_URL = "";
++    public static final String GROUPS_URL = "";
+ 
+     public static final String BUILD_CHANNEL = JarUtils.getAttribute("hmcl.version.type", "nightly");
+     public static final String GITHUB_SHA = JarUtils.getAttribute("hmcl.version.hash", null);
+ 
++    /// Directory the process was started from.
++    ///
++    /// Only used for portable-mode detection and diagnostics. User data must never be written
++    /// here: on macOS this is frequently the Desktop or the application bundle.
+     public static final Path CURRENT_DIRECTORY = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
+-    public static final Path MINECRAFT_DIRECTORY = OperatingSystem.getWorkingDirectory("minecraft");
++
++    /// Root of all per-user launcher data.
++    ///
++    /// Defaults to the platform's application data directory (see
++    /// [OperatingSystem#getApplicationDataDirectory(String)]), so the launcher never scatters
++    /// files into the directory it happens to be launched from. Overridable with the
++    /// `hmcl.home` system property or the `HMCL_USER_HOME` environment variable.
+     public static final Path HMCL_USER_HOME;
++
++    /// Launcher-local home holding configuration, state, cache, fonts and dependencies.
++    ///
++    /// Defaults to [#HMCL_USER_HOME]; overridable with the `hmcl.dir` system property or the
++    /// `HMCL_LOCAL_HOME` environment variable.
+     public static final Path HMCL_LOCAL_HOME;
++
++    /// Default directory that game files are installed into.
++    ///
++    /// Lives inside [#HMCL_USER_HOME] so that everything the launcher manages can be found,
++    /// backed up or deleted as a single folder.
++    public static final Path MINECRAFT_DIRECTORY;
++
+     public static final Path DEPENDENCIES_DIRECTORY;
+ 
+     static {
+         String hmclHome = System.getProperty("hmcl.home", System.getenv("HMCL_USER_HOME"));
+-        if (StringUtils.isBlank(hmclHome)) {
+-            if (OperatingSystem.CURRENT_OS.isLinuxOrBSD()) {
+-                String xdgData = System.getenv("XDG_DATA_HOME");
+-                if (StringUtils.isNotBlank(xdgData)) {
+-                    HMCL_USER_HOME = Path.of(xdgData, "hmcl").toAbsolutePath().normalize();
+-                } else {
+-                    HMCL_USER_HOME = Path.of(System.getProperty("user.home"), ".local", "share", "hmcl").toAbsolutePath().normalize();
+-                }
+-            } else {
+-                HMCL_USER_HOME = OperatingSystem.getWorkingDirectory("hmcl");
+-            }
++        HMCL_USER_HOME = StringUtils.isNotBlank(hmclHome)
++                ? Path.of(hmclHome).toAbsolutePath().normalize()
++                : OperatingSystem.getApplicationDataDirectory(NAME);
++
++        String hmclCurrentDir = System.getProperty("hmcl.dir", System.getenv("HMCL_LOCAL_HOME"));
++        if (StringUtils.isNotBlank(hmclCurrentDir)) {
++            HMCL_LOCAL_HOME = Path.of(hmclCurrentDir).toAbsolutePath().normalize();
+         } else {
+-            HMCL_USER_HOME = Path.of(hmclHome).toAbsolutePath().normalize();
++            // Portable mode: a `.hmcl` directory that already exists next to the launch point
++            // keeps the launcher self-contained. Requiring the directory to exist first means a
++            // normal launch never creates anything in the working directory.
++            Path portable = CURRENT_DIRECTORY.resolve(".hmcl");
++            HMCL_LOCAL_HOME = Files.isDirectory(portable) ? portable : HMCL_USER_HOME;
+         }
+ 
+-        String hmclCurrentDir = System.getProperty("hmcl.dir", System.getenv("HMCL_LOCAL_HOME"));
+-        HMCL_LOCAL_HOME = StringUtils.isNotBlank(hmclCurrentDir)
+-                ? Path.of(hmclCurrentDir).toAbsolutePath().normalize()
+-                : CURRENT_DIRECTORY.resolve(".hmcl");
++        MINECRAFT_DIRECTORY = HMCL_LOCAL_HOME.resolve("Game");
+ 
+         String hmclDependencies = System.getProperty("hmcl.dependencies.dir", System.getenv("HMCL_DEPENDENCIES_DIR"));
+         DEPENDENCIES_DIRECTORY = StringUtils.isNotBlank(hmclDependencies)
+diff --git a/HMCLCore/src/main/java/org/jackhuang/hmcl/util/platform/OperatingSystem.java b/HMCLCore/src/main/java/org/jackhuang/hmcl/util/platform/OperatingSystem.java
+index bc1644d..2c0a0fe 100644
+--- a/HMCLCore/src/main/java/org/jackhuang/hmcl/util/platform/OperatingSystem.java
++++ b/HMCLCore/src/main/java/org/jackhuang/hmcl/util/platform/OperatingSystem.java
+@@ -290,6 +290,14 @@ public enum OperatingSystem {
+         return false;
+     }
+ 
++    /// Returns the legacy per-user directory for [folder], keeping the historical naming scheme.
++    ///
++    /// On Linux and Windows the folder name is prefixed with a dot, which is a legacy
++    /// convention rather than a platform requirement. Prefer
++    /// [#getApplicationDataDirectory(String)] for new code.
++    ///
++    /// @param folder directory name without any prefix
++    /// @return the absolute path, which is not guaranteed to exist
+     public static Path getWorkingDirectory(String folder) {
+         String home = System.getProperty("user.home", ".");
+         switch (OperatingSystem.CURRENT_OS) {
+@@ -306,4 +314,41 @@ public enum OperatingSystem {
+         }
+     }
+ 
++    /// Returns the canonical per-user application data directory for [applicationName].
++    ///
++    /// Follows each platform's documented convention:
++    ///
++    /// - macOS: `~/Library/Application Support/<applicationName>`
++    /// - Windows: `%APPDATA%\<applicationName>`
++    /// - Linux/BSD: `$XDG_DATA_HOME/<applicationName>`, falling back to
++    ///   `~/.local/share/<applicationName>`
++    /// - anything else: `~/<applicationName>`
++    ///
++    /// User data must never be stored relative to the process working directory: on macOS that is
++    /// commonly the Desktop or the application bundle, both of which are wrong places for it.
++    ///
++    /// @param applicationName directory name, conventionally the application's display name
++    /// @return the absolute path, which is not guaranteed to exist
++    public static Path getApplicationDataDirectory(String applicationName) {
++        String home = System.getProperty("user.home", ".");
++        switch (OperatingSystem.CURRENT_OS) {
++            case MACOS:
++                return Paths.get(home, "Library", "Application Support", applicationName).toAbsolutePath();
++            case WINDOWS: {
++                String appdata = System.getenv("APPDATA");
++                return Paths.get(appdata == null ? home : appdata, applicationName).toAbsolutePath();
++            }
++            case LINUX:
++            case FREEBSD: {
++                String xdgDataHome = System.getenv("XDG_DATA_HOME");
++                Path base = xdgDataHome == null || xdgDataHome.isBlank()
++                        ? Paths.get(home, ".local", "share")
++                        : Paths.get(xdgDataHome);
++                return base.resolve(applicationName).toAbsolutePath();
++            }
++            default:
++                return Paths.get(home, applicationName).toAbsolutePath();
++        }
++    }
++
+ }

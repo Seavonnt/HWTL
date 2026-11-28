@@ -1,0 +1,21 @@
+# 构建产物
+build/
+out/
+.gradle/
+*.class
+*.jar
+*.sha1
+*.sha256
+*.sha512
+
+# 打包产物
+*.dmg
+*.app/
+*.exe
+*.zip
+
+# 系统/编辑器
+.DS_Store
+.idea/
+*.iml
+.vscode/
