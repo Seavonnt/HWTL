@@ -2,15 +2,21 @@
 
 War Thunder 第三方启动器，界面基于 HMCL 开源框架。
 
-本构建与原版的唯一区别：**移除了官方 CDN 下载引擎和 WTLive 接口**。
+> **注意：仓库源码与发行版不一致。**
+>
+> - 本仓库源码是**精简版**：移除了官方 CDN 下载引擎和 WTLive 接口
+> - Release 里提供的安装包是**完整版**：包含 CDN 下载、混合下载、WTLive 涂装/瞄具
+>
+> 想自己构建完整版，需要另外实现 CDN 下载部分。
 
-## 与官方构建的差异
+## 与完整版的差异（仅指源码）
 
-| 功能 | 官方构建 | 本构建 |
+| 功能 | 发行版（完整） | 本仓库源码（精简） |
 |---|---|---|
-| 游戏下载 | CDN（数十 MiB/s）+ P2P | **仅 P2P** |
-| 涂装/瞄具浏览 | WTLive 接口 | **已移除** |
+| 游戏下载 | CDN + P2P 混合 | **仅 P2P** |
+| 涂装/瞄具浏览 | WTLive | **已移除** |
 | 复用官方启动器 | 支持 | 支持（只读，不下载） |
+| GPU 渲染加速 | 支持 | 支持 |
 
 ## 行为说明
 
@@ -47,8 +53,8 @@ wt-changes.patch   相对上游 HMCL 的改动
 
 | 平台 | 文件 |
 |---|---|
-| macOS | [HWTL-3.17-macos.dmg](https://github.com/Seavonnt/HWTL/releases/latest) |
-| Windows | [HWTL-3.17-windows.zip](https://github.com/Seavonnt/HWTL/releases/latest) |
+| macOS | [HWTL-3.18-macos.dmg](https://github.com/Seavonnt/HWTL/releases/latest) |
+| Windows | [HWTL-3.18-windows.zip](https://github.com/Seavonnt/HWTL/releases/latest) |
 
 Windows 解压后运行 `HWTL.bat`；macOS 打开 dmg 拖入 Applications。
 
