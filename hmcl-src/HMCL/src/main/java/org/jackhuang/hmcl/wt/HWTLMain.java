@@ -348,6 +348,16 @@ public final class HWTLMain extends Application {
     ///
     /// @param args ignored
     public static void main(String[] args) {
+        // JavaFX 渲染管线在 toolkit 初始化时定死，属性必须提前设置。
+        if (WtSettings.gpuAcceleration()) {
+            System.setProperty("prism.forceGPU", "true");
+            System.setProperty("prism.order", "es2,sw");
+            System.setProperty("prism.vsync", "true");
+            System.setProperty("prism.allowhidpi", "true");
+            System.setProperty("javafx.animation.fullspeed", "true");
+        } else {
+            System.setProperty("prism.order", "sw");
+        }
         launch(args);
     }
 }

@@ -311,6 +311,16 @@ public final class WtSettings {
         PREFS.putBoolean(KEY_ADMIN_APPLIED, value);
     }
 
+    /// Whether the launcher should force JavaFX onto the GPU pipeline.
+    public static boolean gpuAcceleration() {
+        return PREFS.getBoolean("ui.gpu", true);
+    }
+
+    /// Stores the GPU rendering preference.
+    public static void setGpuAcceleration(boolean enabled) {
+        PREFS.putBoolean("ui.gpu", enabled);
+    }
+
     /// Returns the configured default game directory.
     ///
     /// @param fallback directory used when the player never changed it

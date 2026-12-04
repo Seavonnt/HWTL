@@ -19,3 +19,8 @@ out/
 .idea/
 *.iml
 .vscode/
+
+# 本地依赖（构建必需，随源码提供）
+!hmcl-src/lib/
+!hmcl-src/lib/*.jar
+!hmcl-src/minecraft/libraries/**/lib/*.jar

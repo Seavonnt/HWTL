@@ -606,6 +606,10 @@ public final class WtRootPage extends DecoratorAnimatedPage implements Decorator
 
             javafx.scene.layout.VBox gameDirBox = new javafx.scene.layout.VBox(6, gameDirLabel, gameDirButtons);
 
+            CheckBox gpuBox = new CheckBox("GPU 渲染加速（重启生效）");
+            gpuBox.setSelected(WtSettings.gpuAcceleration());
+            gpuBox.selectedProperty().addListener((obs, was, now) -> WtSettings.setGpuAcceleration(now));
+
             CheckBox p2p = new CheckBox("混合下载（CDN + P2P 同时）");
             p2p.setSelected(WtSettings.p2pEnabled());
             p2p.selectedProperty().addListener((observable, oldValue, newValue) ->
@@ -621,6 +625,7 @@ public final class WtRootPage extends DecoratorAnimatedPage implements Decorator
                     new javafx.scene.control.Separator(), clearCache, cacheStatus,
                     new javafx.scene.control.Separator(), addPath, pathHint, pathBox,
                     new javafx.scene.control.Separator(), gameDirBox,
+                    new javafx.scene.control.Separator(), gpuBox,
                     new javafx.scene.control.Separator(), priorityRow, priorityHint,
                     new javafx.scene.control.Separator(), tuning, tuningHint,
                     new javafx.scene.control.Separator(), adminTuning, adminHint,
